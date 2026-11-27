@@ -1,0 +1,21 @@
+Personagem 00 (principal) - folhas recortadas, fundo transparente (PNG).
+Cada arquivo: linhas = direcoes/variacoes, colunas = quadros, pes alinhados na base.
+
+andar.png       4x3  caminhada
+correr.png      4x3  corrida
+bike.png        4x2  bicicleta
+bike_mach.png   4x2  bicicleta rapida
+bike_acro.png   3x3  bicicleta de manobra
+empinar.png     3x4  empinar a bicicleta
+pescar.png      4x2  pescando
+vara.png        4x2  lancando a vara
+regar.png       3x2  regando
+decorar.png     1x1  pose de decorar
+surfar.png      4x2  surfando
+pular.png       4x1  pulo
+mergulhar.png   4x1  mergulho
+golpe_mapa.png  2x3  usando golpe no mapa
+voar.png        1x3  voando
+mapa.png        1x1  icone do mapa
+frente.png      1x1  retrato de frente
+costas.png      1x5  retratos (costas e poses)

@@ -205,3 +205,6 @@ Se a bolinha ficar vermelha, abra a execução, copie o erro e mande para o Clau
 - Na batalha: o seu usa a linha 1 (costas), o inimigo usa a linha 3 (frente).
 - Valkemon sem sprite ainda aparece com o desenho feito por código.
 - Para adicionar um sprite novo: coloque `nome.png` em `res/drawable-nodpi/` e registre em `spritesValk` no `GameView.kt` (`id da espécie to carregarBmp(R.drawable.nome)`).
+
+## 10. Assets do personagem 00
+Pasta `app/src/main/assets/personagem/00/` com cada ação recortada da folha completa (andar, correr, bike, pescar, surfar, voar, etc.). Lista e formato em `LEIAME.txt` dentro da pasta. Ainda **não** estão ligados ao jogo (o mapa continua usando `player.png` isométrico).
