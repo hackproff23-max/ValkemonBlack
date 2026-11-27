@@ -62,6 +62,14 @@ class GameView(context: Context) : View(context) {
     private val path = Path()
     private var u = 1f   // unidade = 1% da altura
 
+    // Sprite do jogador: 6 colunas x 4 linhas (linha 0 cima-dir, 1 baixo-esq, 2 baixo-esq alt, 3 cima-esq)
+    private val spriteJogador: Bitmap = BitmapFactory.decodeResource(resources, R.drawable.player,
+        BitmapFactory.Options().apply { inScaled = false })
+    private val quadroW = spriteJogador.width / 6
+    private val quadroH = spriteJogador.height / 4
+    private val pSprite = Paint(Paint.FILTER_BITMAP_FLAG)
+    private val srcR = Rect(); private val dstR = RectF()
+
     init { carregar() }
 
     // =====================================================================
@@ -447,8 +455,7 @@ class GameView(context: Context) : View(context) {
                 }
             }
             if (s == profJogador) {
-                val bob = if (progresso < 1f) sin(passoAnim) else 0f
-                desenharPessoa(c, isoX(jx, jy), isoY(jx, jy), 0xFF1A1A1A.toInt(), 0xFF6A2FD6.toInt(), direcao, bob, true)
+                desenharJogador(c, isoX(jx, jy), isoY(jx, jy))
                 // mato alto cobre as pernas
                 if (Mapa.tile(tx, ty) == '"' && progresso > 0.5f || Mapa.tile(px, py) == '"' && progresso >= 1f) {
                     desenharTufos(c, isoX(jx, jy), isoY(jx, jy), true)
@@ -693,6 +700,25 @@ class GameView(context: Context) : View(context) {
             c.drawCircle(cx - s * 0.8f, by - s * 7.6f, s * 0.35f, p)
             c.drawCircle(cx + s * 0.8f, by - s * 7.6f, s * 0.35f, p)
         }
+    }
+
+    private fun desenharJogador(c: Canvas, cx: Float, cy: Float) {
+        // sombra
+        p.style = Paint.Style.FILL; p.color = 0x44000000
+        c.drawOval(cx - tw * 0.22f, cy - th * 0.16f, cx + tw * 0.22f, cy + th * 0.16f, p)
+        val linha = when (direcao) { 0 -> 0; 3 -> 3; else -> 1 }
+        val espelhar = direcao == 1
+        val coluna = if (progresso < 1f) 2 + (passoAnim * 0.8f).toInt() % 4
+                     else ((relogio * 1.6f).toInt() % 2)
+        srcR.set(coluna * quadroW, linha * quadroH, (coluna + 1) * quadroW, (linha + 1) * quadroH)
+        val h = tw * 1.15f
+        val w = h * quadroW / quadroH
+        dstR.set(cx - w / 2, cy - h + th * 0.12f, cx + w / 2, cy + th * 0.12f)
+        if (espelhar) {
+            c.save(); c.scale(-1f, 1f, cx, cy)
+            c.drawBitmap(spriteJogador, srcR, dstR, pSprite)
+            c.restore()
+        } else c.drawBitmap(spriteJogador, srcR, dstR, pSprite)
     }
 
     private fun desenharValkball(c: Canvas, cx: Float, cy: Float, r: Float) {
