@@ -9,6 +9,8 @@ import kotlin.random.Random
 
 class GameView(context: Context) : View(context) {
 
+    companion object { const val DURACAO_PASSO = 0.26f }
+
     // ---------- Estado geral ----------
     enum class Tela { TITULO, MUNDO, MENU, TIME, BATALHA }
 
@@ -104,15 +106,23 @@ class GameView(context: Context) : View(context) {
 
         if (tela != Tela.MUNDO) return
         if (progresso < 1f) {
-            progresso += dt / 0.2f
-            passoAnim += dt * 10f
+            progresso += dt / DURACAO_PASSO
+            passoAnim += dt / DURACAO_PASSO * 2f   // 2 quadros de caminhada por tile
             if (progresso >= 1f) {
+                val sobra = progresso - 1f
                 progresso = 1f
                 px = tx; py = ty
                 aoTerminarPasso()
+                // continua andando sem parar entre um tile e outro
+                if (tela == Tela.MUNDO && direcaoSegurada >= 0 && dialogo.isEmpty()) {
+                    tentarAndar(direcaoSegurada)
+                    if (progresso < 1f) progresso = sobra
+                }
             }
         } else if (direcaoSegurada >= 0 && dialogo.isEmpty()) {
             tentarAndar(direcaoSegurada)
+        } else {
+            passoAnim = 0f
         }
     }
 
@@ -708,7 +718,7 @@ class GameView(context: Context) : View(context) {
         c.drawOval(cx - tw * 0.22f, cy - th * 0.16f, cx + tw * 0.22f, cy + th * 0.16f, p)
         val linha = when (direcao) { 0 -> 0; 3 -> 3; else -> 1 }
         val espelhar = direcao == 1
-        val coluna = if (progresso < 1f) 2 + (passoAnim * 0.8f).toInt() % 4
+        val coluna = if (progresso < 1f) 2 + passoAnim.toInt() % 4
                      else ((relogio * 1.6f).toInt() % 2)
         srcR.set(coluna * quadroW, linha * quadroH, (coluna + 1) * quadroW, (linha + 1) * quadroH)
         val h = tw * 1.15f

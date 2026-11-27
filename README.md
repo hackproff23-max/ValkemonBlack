@@ -4,7 +4,7 @@ Jogo Android no estilo dos RPGs de criaturas do GBA, com **câmera isométrica**
 Criado por **Fabricio R** com ajuda do Claude.
 
 - **Pacote:** `org.valkemon.black`
-- **Versão atual:** 0.3
+- **Versão atual:** 0.4
 - **Criaturas:** Valkemons
 - **Item de captura:** Valkball
 
@@ -188,6 +188,7 @@ Se a bolinha ficar vermelha, abra a execução, copie o erro e mande para o Clau
 | 0.1 | Cidade isométrica, Rota 1, batalha, captura, menu, save |
 | 0.2 | Sprite do personagem principal (respiração + caminhada) |
 | 0.3 | Ícone novo, assinatura própria, APK release |
+| 0.4 | Caminhada suave e contínua (sem travadas entre tiles) |
 
 ## 8. Próximas ideias
 - Sprites dos NPCs e dos Valkemons (frente/costas para batalha)
