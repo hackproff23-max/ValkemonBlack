@@ -4,7 +4,7 @@ Jogo Android no estilo dos RPGs de criaturas do GBA, com **câmera isométrica**
 Criado por **Fabricio R** com ajuda do Claude.
 
 - **Pacote:** `org.valkemon.black`
-- **Versão atual:** 0.5
+- **Versão atual:** 0.6
 - **Criaturas:** Valkemons
 - **Item de captura:** Valkball
 
@@ -14,7 +14,7 @@ Criado por **Fabricio R** com ajuda do Claude.
 
 | Parte | O que faz |
 |---|---|
-| Tela inicial | Escolha do primeiro Valkemon: Flamix (Fogo), Aquari (Água), Folhix (Planta) |
+| Tela inicial | Escolha do primeiro Valkemon: Ignivar (Fogo), Aquari (Água), Folhix (Planta) |
 | Cidade Aurora | Mapa isométrico com Centro Valk, Loja Valk, casa, lago com píer, cercas, flores, placa e 3 NPCs |
 | Centro Valk | Entrar pela porta cura todo o time |
 | Loja Valk | Compra 5 Valkballs por $1000 |
@@ -32,7 +32,7 @@ Fogo > Planta > Água > Fogo. Normal é neutro. Golpe do mesmo tipo do Valkemon 
 ### Valkemons (8)
 | Nome | Tipo | Onde |
 |---|---|---|
-| Flamix | Fogo | Inicial |
+| Ignivar | Fogo | Inicial |
 | Aquari | Água | Inicial |
 | Folhix | Planta | Inicial |
 | Pombix | Normal | Rota 1 |
@@ -64,7 +64,8 @@ ValkemonBlack/
         ├── AndroidManifest.xml   ← nome do app, ícone, tela deitada
         ├── res/
         │   ├── mipmap-*/ic_launcher.png   ← ícone em 5 tamanhos
-        │   └── drawable-nodpi/player.png  ← sprites do personagem (6x4)
+        │   ├── drawable-nodpi/player.png  ← sprites do personagem (6x4)
+        │   └── drawable-nodpi/ignivar.png ← sprites do Ignivar (6x4)
         └── java/org/valkemon/black/
             ├── MainActivity.kt   ← abre o jogo em tela cheia
             ├── GameView.kt       ← tudo do jogo: mapa, desenho, batalha, menus, save
@@ -190,9 +191,17 @@ Se a bolinha ficar vermelha, abra a execução, copie o erro e mande para o Clau
 | 0.3 | Ícone novo, assinatura própria, APK release |
 | 0.4 | Caminhada suave e contínua (sem travadas entre tiles) |
 | 0.5 | Correr segurando B + direcional |
+| 0.6 | Ignivar (inicial de fogo) com sprite; Valkemon da frente do time segue o jogador |
 
 ## 8. Próximas ideias
 - Sprites dos NPCs e dos Valkemons (frente/costas para batalha)
 - Interior dos prédios
 - Treinadores, ginásio e insígnias
 - Mais rotas, itens (poção) e música
+
+## 9. Valkemon seguidor e sprites de Valkemons
+- O **primeiro Valkemon vivo do time** anda atrás do jogador, um tile atrás, com a mesma animação.
+- Valkemon com sprite usa a folha 6x4 (mesma grade do personagem), um pouco menor que o jogador.
+- Na batalha: o seu usa a linha 1 (costas), o inimigo usa a linha 3 (frente).
+- Valkemon sem sprite ainda aparece com o desenho feito por código.
+- Para adicionar um sprite novo: coloque `nome.png` em `res/drawable-nodpi/` e registre em `spritesValk` no `GameView.kt` (`id da espécie to carregarBmp(R.drawable.nome)`).

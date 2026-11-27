@@ -72,6 +72,17 @@ class GameView(context: Context) : View(context) {
     private val pSprite = Paint(Paint.FILTER_BITMAP_FLAG)
     private val srcR = Rect(); private val dstR = RectF()
 
+    // Sprites dos Valkemons (folha 6x4, mesma grade do personagem). id da espécie -> bitmap
+    private val spritesValk: Map<Int, Bitmap> = mapOf(
+        0 to carregarBmp(R.drawable.ignivar)
+    )
+    private fun carregarBmp(id: Int): Bitmap =
+        BitmapFactory.decodeResource(resources, id, BitmapFactory.Options().apply { inScaled = false })
+
+    // Valkemon que segue o jogador (primeiro do time)
+    private var fpx = 11; private var fpy = 12; private var ftx = 11; private var fty = 12
+    private var fdir = 2
+
     init { carregar() }
 
     // =====================================================================
@@ -138,8 +149,16 @@ class GameView(context: Context) : View(context) {
             'B' -> { falar("CIDADE AURORA", "Ao norte: Rota 1."); return }
         }
         if (Mapa.bloqueado(nx, ny) || npcs.any { it.x == nx && it.y == ny }) return
+        fpx = ftx; fpy = fty; ftx = px; fty = py
+        if (ftx != fpx || fty != fpy) fdir = direcaoDe(ftx - fpx, fty - fpy)
         tx = nx; ty = ny; progresso = 0f
     }
+
+    private fun direcaoDe(dx: Int, dy: Int) = when {
+        dy < 0 -> 0; dx > 0 -> 1; dy > 0 -> 2; else -> 3
+    }
+
+    private fun reposicionarSeguidor() { fpx = px; fpy = py; ftx = px; fty = py }
 
     private fun aoTerminarPasso() {
         if (Mapa.tile(px, py) == '"' && Random.nextFloat() < 0.12f && time.any { it.hp > 0 }) {
@@ -237,7 +256,7 @@ class GameView(context: Context) : View(context) {
             dialogo.addLast("Você correu de volta para o Centro Valk..." to {
                 dinheiro = max(0, dinheiro - 500)
                 time.forEach { it.hp = it.hpMax }
-                px = 5; py = 12; tx = px; ty = py; progresso = 1f; direcao = 0
+                px = 5; py = 12; tx = px; ty = py; progresso = 1f; direcao = 0; reposicionarSeguidor()
                 tela = Tela.MUNDO; inimigo = null
             })
         }
@@ -466,6 +485,10 @@ class GameView(context: Context) : View(context) {
                     desenharPessoa(c, isoX(x.toFloat(), y.toFloat()), isoY(x.toFloat(), y.toFloat()),
                         n.corCabelo, n.corRoupa, 2, 0f, false)
                 }
+            }
+            val fx = fpx + (ftx - fpx) * progresso; val fy = fpy + (fty - fpy) * progresso
+            if (s == max(fpx + fpy, ftx + fty) && time.isNotEmpty() && !(ftx == px && fty == py && fpx == ftx && fpy == fty)) {
+                desenharSeguidor(c, isoX(fx, fy), isoY(fx, fy))
             }
             if (s == profJogador) {
                 desenharJogador(c, isoX(jx, jy), isoY(jx, jy))
@@ -734,6 +757,41 @@ class GameView(context: Context) : View(context) {
         } else c.drawBitmap(spriteJogador, srcR, dstR, pSprite)
     }
 
+    private fun desenharSeguidor(c: Canvas, cx: Float, cy: Float) {
+        val v = time.firstOrNull { it.hp > 0 } ?: time.first()
+        p.style = Paint.Style.FILL; p.color = 0x44000000
+        c.drawOval(cx - tw * 0.2f, cy - th * 0.14f, cx + tw * 0.2f, cy + th * 0.14f, p)
+        val bmp = spritesValk[v.especie.id]
+        val andando = progresso < 1f && (fpx != ftx || fpy != fty)
+        if (bmp != null) {
+            val coluna = if (andando) 2 + passoAnim.toInt() % 4 else ((relogio * 1.6f).toInt() % 2)
+            desenharQuadro(c, bmp, fdir, coluna, false, cx, cy + th * 0.1f, tw * 0.8f)
+        } else {
+            val bob = if (andando) abs(sin(passoAnim * PI.toFloat())) * tw * 0.04f else 0f
+            desenharCriatura(c, v.especie, cx, cy - tw * 0.18f - bob, tw * 0.17f, fdir == 0 || fdir == 3)
+        }
+    }
+
+    /** Desenha um quadro de uma folha 6x4. pés em (cx, pesY), altura em px. */
+    private fun desenharQuadro(c: Canvas, bmp: Bitmap, linha: Int, coluna: Int, espelhar: Boolean, cx: Float, pesY: Float, altura: Float) {
+        val qw = bmp.width / 6; val qh = bmp.height / 4
+        srcR.set(coluna * qw, linha * qh, (coluna + 1) * qw, (linha + 1) * qh)
+        val w = altura * qw / qh
+        dstR.set(cx - w / 2, pesY - altura, cx + w / 2, pesY)
+        if (espelhar) { c.save(); c.scale(-1f, 1f, cx, pesY); c.drawBitmap(bmp, srcR, dstR, pSprite); c.restore() }
+        else c.drawBitmap(bmp, srcR, dstR, pSprite)
+    }
+
+    /** Usa o sprite se existir; senão, o desenho por código. */
+    private fun desenharValk(c: Canvas, e: Especie, cx: Float, cy: Float, r: Float, costas: Boolean) {
+        val bmp = spritesValk[e.id]
+        if (bmp == null) { desenharCriatura(c, e, cx, cy, r, costas); return }
+        p.style = Paint.Style.FILL; p.color = 0x33000000
+        c.drawOval(cx - r, cy + r * 0.75f, cx + r, cy + r * 1.05f, p)
+        val coluna = (relogio * 1.6f + e.id).toInt() % 2
+        desenharQuadro(c, bmp, if (costas) 0 else 2, coluna, false, cx, cy + r * 0.95f, r * 2.4f)
+    }
+
     private fun desenharValkball(c: Canvas, cx: Float, cy: Float, r: Float) {
         p.style = Paint.Style.FILL
         p.color = 0xFF7B2FF7.toInt(); c.drawArc(cx - r, cy - r, cx + r, cy + r, 180f, 180f, true, p)
@@ -776,7 +834,7 @@ class GameView(context: Context) : View(context) {
         texto.textAlign = Paint.Align.LEFT
         time.forEachIndexed { i, v ->
             val y = r.top + 6 * u + i * 11 * u
-            desenharCriatura(c, v.especie, r.left + 7 * u, y + 3 * u, 4f * u, false)
+            desenharValk(c, v.especie, r.left + 7 * u, y + 3 * u, 4f * u, false)
             texto.textSize = 4.6f * u; texto.color = Color.WHITE
             c.drawText("${v.nome}  Nv${v.nivel}  (${v.especie.tipo.nome})", r.left + 14 * u, y + 2 * u, texto)
             barraHp(c, r.left + 14 * u, y + 4.5f * u, 40 * u, v)
@@ -875,7 +933,7 @@ class GameView(context: Context) : View(context) {
             if (i == cursorTitulo) {
                 p.color = 0x33FFFFFF; c.drawCircle(cx, 52 * u, 15 * u, p)
             }
-            desenharCriatura(c, e, cx, cy, 10 * u, false)
+            desenharValk(c, e, cx, cy, 10 * u, false)
             texto.textSize = 5 * u; texto.color = Color.WHITE
             c.drawText(e.nome, cx, 71 * u, texto)
             texto.textSize = 3.8f * u; texto.color = e.tipo.cor
@@ -902,8 +960,8 @@ class GameView(context: Context) : View(context) {
         // criaturas
         val ti = if (tremerInimigo > 0) sin(tremerInimigo * 60) * u * 1.5f else 0f
         val tj = if (tremerJogador > 0) sin(tremerJogador * 60) * u * 1.5f else 0f
-        if (ele.hp > 0 || tremerInimigo > 0) desenharCriatura(c, ele.especie, w * 0.73f + desliza + ti, h * 0.33f, 11 * u, false)
-        if (eu.hp > 0) desenharCriatura(c, eu.especie, w * 0.29f - desliza + tj, h * 0.62f, 14 * u, true)
+        if (ele.hp > 0 || tremerInimigo > 0) desenharValk(c, ele.especie, w * 0.73f + desliza + ti, h * 0.33f, 11 * u, false)
+        if (eu.hp > 0) desenharValk(c, eu.especie, w * 0.29f - desliza + tj, h * 0.62f, 14 * u, true)
 
         // caixas de HP
         infoHp(c, RectF(4 * u, 6 * u, 4 * u + 52 * u, 22 * u), ele, false)
@@ -1036,7 +1094,7 @@ class GameView(context: Context) : View(context) {
         val lista = t.split(";").mapNotNull { Valkemon.carregar(it) }
         if (lista.isEmpty()) return
         time.addAll(lista)
-        px = prefs.getInt("x", 11); py = prefs.getInt("y", 12); tx = px; ty = py
+        px = prefs.getInt("x", 11); py = prefs.getInt("y", 12); tx = px; ty = py; reposicionarSeguidor()
         valkballs = prefs.getInt("balls", 5); dinheiro = prefs.getInt("dinheiro", 3000)
         prefs.getString("vistos", "")!!.split(",").mapNotNull { it.toIntOrNull() }.forEach { vistos.add(it) }
         tela = Tela.MUNDO

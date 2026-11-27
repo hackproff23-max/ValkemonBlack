@@ -32,7 +32,7 @@ data class Especie(
 object Dex {
     private val investida = Golpe("Investida", Tipo.NORMAL, 35)
     val especies = listOf(
-        Especie(0, "Flamix", Tipo.FOGO, 39, 52, 43, 0xFFF0703A.toInt(), 0xFFFFD34E.toInt(), 0,
+        Especie(0, "Ignivar", Tipo.FOGO, 39, 52, 43, 0xFFF0703A.toInt(), 0xFFFFD34E.toInt(), 0,
             listOf(investida, Golpe("Brasa", Tipo.FOGO, 45))),
         Especie(1, "Aquari", Tipo.AGUA, 44, 48, 55, 0xFF4AA8F0.toInt(), 0xFFFFFFFF.toInt(), 1,
             listOf(investida, Golpe("Jato d'Água", Tipo.AGUA, 45))),
