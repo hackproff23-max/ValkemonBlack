@@ -9,7 +9,7 @@ import kotlin.random.Random
 
 class GameView(context: Context) : View(context) {
 
-    companion object { const val DURACAO_PASSO = 0.26f }
+    companion object { const val DURACAO_PASSO = 0.26f; const val DURACAO_CORRIDA = 0.14f }
 
     // ---------- Estado geral ----------
     enum class Tela { TITULO, MUNDO, MENU, TIME, BATALHA }
@@ -50,7 +50,7 @@ class GameView(context: Context) : View(context) {
     private var dpadPointer = -1
     private val rectA = RectF(); private val rectB = RectF(); private val rectStart = RectF()
     private var dpadCx = 0f; private var dpadCy = 0f; private var dpadR = 0f
-    private var aPressionado = false; private var bPressionado = false
+    private var aPressionado = false; private var bPressionado = false; private var bPointer = -1
 
     // Tempo
     private var ultimoFrame = System.nanoTime()
@@ -106,8 +106,9 @@ class GameView(context: Context) : View(context) {
 
         if (tela != Tela.MUNDO) return
         if (progresso < 1f) {
-            progresso += dt / DURACAO_PASSO
-            passoAnim += dt / DURACAO_PASSO * 2f   // 2 quadros de caminhada por tile
+            val dur = if (bPressionado) DURACAO_CORRIDA else DURACAO_PASSO   // B segurado = correr
+            progresso += dt / dur
+            passoAnim += dt / dur * 2f   // 2 quadros de caminhada por tile
             if (progresso >= 1f) {
                 val sobra = progresso - 1f
                 progresso = 1f
@@ -386,7 +387,7 @@ class GameView(context: Context) : View(context) {
                         atualizarDpad(x, y, true)
                     }
                     rectA.contains(x, y) -> { aPressionado = true; botaoA() }
-                    rectB.contains(x, y) -> { bPressionado = true; botaoB() }
+                    rectB.contains(x, y) -> { bPressionado = true; bPointer = e.getPointerId(i); botaoB() }
                     rectStart.contains(x, y) -> botaoStart()
                     tela == Tela.TITULO && dialogo.isEmpty() -> {
                         // tocar direto no Valkemon inicial
@@ -402,11 +403,13 @@ class GameView(context: Context) : View(context) {
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 dpadPointer = -1; direcaoSegurada = -1
-                aPressionado = false; bPressionado = false
+                aPressionado = false; bPressionado = false; bPointer = -1
             }
             MotionEvent.ACTION_POINTER_UP -> {
-                if (e.getPointerId(i) == dpadPointer) { dpadPointer = -1; direcaoSegurada = -1 }
-                else { aPressionado = false; bPressionado = false }
+                val id = e.getPointerId(i)
+                if (id == dpadPointer) { dpadPointer = -1; direcaoSegurada = -1 }
+                else if (id == bPointer) { bPressionado = false; bPointer = -1 }
+                else aPressionado = false
             }
         }
         return true
